@@ -1,19 +1,3 @@
-<!--
-  DATASET CARD TEMPLATE. Replace every {{PLACEHOLDER}} below, then DELETE THIS COMMENT BEFORE PUBLISHING.
-
-  Placeholders:
-    {{OVERVIEW}}        2-3 sentences: what is in the sample
-    {{USE_CASES}}       Bullet list of model tasks / use cases
-    {{SUBFOLDER_1}}, {{SUBFOLDER_2}}            Names of subfolders inside data/ (add or remove lines as needed)
-    {{SUBFOLDER_1_DESC}}, {{SUBFOLDER_2_DESC}}  One-line description of each subfolder
-    {{FILE_COUNT}}      Total number of image files in data/
-    {{TOTAL_SIZE}}      Total size of data/, e.g. 120 MB
-    {{HF_URL}}          Hugging Face dataset URL
-    {{KAGGLE_URL}}      Kaggle dataset URL
-
-  Rule: delete this comment before publishing.
--->
-
 # DepositPhotos 100 Interior Videos Dataset (Sample)
 
 > [!NOTE]
@@ -22,13 +6,17 @@
 
 ## Overview
 
-{{OVERVIEW}}
+A curated sample of interior videos from the DepositPhotos library: bedrooms, living rooms, kitchens, hotel rooms and other indoor spaces. Videos are original MOV and MP4 files, mostly 4K (4096×2160 or 3840×2160), and come with the description, keywords, resolution, duration and frame rate from the DepositPhotos catalogue.
 
 All assets are reviewed by DepositPhotos moderation.
 
 **Use cases:**
 
-{{USE_CASES}}
+- Video classification and scene understanding
+- Indoor scene and object recognition
+- Camera motion and spatial analysis
+- Video captioning and video-to-text models
+- Text-to-video and other generative video models
 
 ## Dataset structure
 
@@ -38,62 +26,58 @@ All assets are reviewed by DepositPhotos moderation.
 ├── LICENSE.md
 ├── metadata.csv
 └── data/
-    ├── {{SUBFOLDER_1}}/    # {{SUBFOLDER_1_DESC}}
-    └── {{SUBFOLDER_2}}/    # {{SUBFOLDER_2_DESC}}
+    └── <deposit_item_id>.mov    # 96 interior videos (.mov and .mp4)
 ```
 
-- Number of files: {{FILE_COUNT}}
-- Total size: {{TOTAL_SIZE}}
+- Number of files: 96
+- Total size: 3.2 GB
+
+> [!NOTE]
+> GitHub does not accept files larger than 100 MB, so 4 of the 100 videos are not included here. The full set of 100 videos is on [Hugging Face](https://huggingface.co/datasets/Depositphotos/100_interior_video_samples).
 
 ## Metadata fields
 
-`metadata.csv` has one row per image.
+`metadata.csv` has one row per video.
 
 | Column | Description |
 |---|---|
-| `file_name` | Path to the image relative to `metadata.csv`, e.g. `data/{{SUBFOLDER_1}}/123456789.jpg` |
+| `file_name` | Path to the video relative to `metadata.csv`, e.g. `data/123456789.mov` |
 | `deposit_item_id` | DepositPhotos item ID |
 | `description` | Item description |
-| `title` | Item title |
+| `title` | Item title (empty for many items) |
 | `keywords` | Keywords describing the item |
-| `type` | Item type (e.g. photo) |
-| `height` | Image height in pixels |
-| `width` | Image width in pixels |
-| `extension` | File extension, e.g. `jpg` |
+| `type` | Item type (`video`) |
+| `height` | Video height in pixels |
+| `width` | Video width in pixels |
+| `extension` | File extension: `mov` or `mp4` |
 | `available_for_ai_training` | Whether the item is licensed for AI training |
 | `user_id` | DepositPhotos contributor ID |
+| `length_in_seconds` | Video duration in seconds |
+| `fps` | Frames per second |
 
 ## Explore the sample
 
 See LICENSE.md for permitted use.
 
-With pandas and Pillow:
+With pandas and OpenCV:
 
 ```python
+import cv2
 import pandas as pd
-from PIL import Image
 
 df = pd.read_csv("metadata.csv")
 print(df.head())
 
 row = df.iloc[0]
-image = Image.open(row["file_name"])
-print(row["title"], image.size)
-```
-
-With Hugging Face `datasets`:
-
-```python
-from datasets import load_dataset
-
-ds = load_dataset("imagefolder", data_dir=".")
-print(ds["train"][0])
+video = cv2.VideoCapture(row["file_name"])
+ok, frame = video.read()
+print(row["description"], frame.shape, video.get(cv2.CAP_PROP_FPS))
+video.release()
 ```
 
 ## Also available on
 
-- Hugging Face: {{HF_URL}}
-- Kaggle: {{KAGGLE_URL}}
+- Hugging Face: https://huggingface.co/datasets/Depositphotos/100_interior_video_samples
 
 ## License
 
